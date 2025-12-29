@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>General Biology – Interactive Quiz</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2e;
+      --text:#e7ecff;
+      --muted:#aab3d6;
+      --ok:#22c55e;
+      --bad:#ef4444;
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 700px at 20% 0%, rgba(99,102,241,.18), transparent),
+                  radial-gradient(900px 600px at 80% 10%, rgba(34,197,94,.12), transparent),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.7);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width: 980px; margin: 0 auto; padding: 18px 14px;}
+    h1{margin:0 0 6px 0; font-size: 20px;}
+    .sub{color:var(--muted); font-size: 13px; margin:0}
+    .stats{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:12px;
+      align-items:center;
+    }
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+    }
+    .bar{
+      width: 220px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(34,197,94,.95), rgba(99,102,241,.95));
+      transition: width .25s ease;
+    }
+    main{padding: 18px 0 40px;}
+    .card{
+      background: rgba(18,27,46,.92);
+      border:1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding:16px;
+      margin: 0 0 14px 0;
+    }
+    .qhead{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      margin-bottom:10px;
+    }
+    .qtitle{
+      font-weight:700;
+      margin:0;
+      font-size: 15px;
+    }
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .answers{display:grid; gap:8px; margin-top:10px;}
+    label.opt{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      cursor:pointer;
+      transition: transform .04s ease, border-color .15s ease, background .15s ease;
+    }
+    label.opt:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.18);}
+    input[type="radio"]{margin-top:2px; transform: scale(1.1);}
+    .feedback{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .feedback strong{color:var(--text)}
+    .right{border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.10);}
+    .wrong{border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.10);}
+    .right .status{color: var(--ok); font-weight:700;}
+    .wrong .status{color: var(--bad); font-weight:700;}
+    .muted{color:var(--muted)}
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 14px;
+    }
+    button{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: transform .05s ease, background .15s ease;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(255,255,255,.08);}
+    button.danger{border-color: rgba(239,68,68,.35);}
+    .grid2{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 720px){
+      .bar{width: 100%;}
+      .grid2{grid-template-columns: 1fr;}
+    }
+
+    /* Matching */
+    .match-row{
+      display:grid;
+      grid-template-columns: 1fr minmax(170px, 240px);
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    select{
+      width:100%;
+      padding:10px 10px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(11,18,32,.6);
+      color: var(--text);
+      outline:none;
+    }
+    .small{font-size:12px;}
+    .footer-note{color:var(--muted); font-size:12px; margin-top:10px;}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>General Biology – Interactive Quiz</h1>
+    <p class="sub">Instant right/wrong feedback + live percentage score.</p>
+    <div class="stats">
+      <div class="pill"><strong>Score:</strong> <span id="scoreText">0 / 0</span></div>
+      <div class="pill"><strong>Percent:</strong> <span id="percentText">0%</span></div>
+      <div class="pill"><strong>Answered:</strong> <span id="answeredText">0</span></div>
+      <div class="bar" aria-label="progress bar"><div id="progressFill"></div></div>
+    </div>
+    <div class="btnrow">
+      <button id="checkAllBtn" title="Shows the correct answers (and marks everything)">Check all / Reveal</button>
+      <button id="resetBtn" class="danger" title="Clear all answers">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="quiz"></main>
+
+<script>
+/**
+ * Question types:
+ * - mcq: multiple choice (radio)
+ * - tf: true/false (radio)
+ * - match: matching (dropdown per row)
+ *
+ * Immediate feedback: every change updates status and score.
+ */
+const quizData = [
+  // MCQ from the exam pages
+  { id:"q1", type:"mcq", points:1,
+    text:"Translation process during gene expression and protein synthesis occurs on:",
+    options:["Cell wall","Nucleus","Ribosomes","None of these"],
+    answer:2
+  },
+  { id:"q2", type:"mcq", points:1,
+    text:"________ are responsible for motility in bacteria:",
+    options:["Sex pili","Fimbriae","Flagella","None of these"],
+    answer:2
+  },
+  { id:"q3", type:"mcq", points:1,
+    text:"In case of __________ seeds still under the ground surface:",
+    options:["Epigeal germination","Hypogeal germination","a,b","None of these"],
+    answer:1
+  },
+  { id:"q4", type:"mcq", points:1,
+    text:"________ are considered to be a cellular organism:",
+    options:["Viruses","Bacteria","Algae","B, C"],
+    answer:3
+  },
+  { id:"q5", type:"mcq", points:1,
+    text:"Ribosomes in prokaryotic organisms are:",
+    options:["70S","80S","90S","None of these"],
+    answer:0
+  },
+  { id:"q6", type:"mcq", points:1,
+    text:"________ is a protective protein shell encloses the viral genome:",
+    options:["Capsid","Plasma membrane","Chromosome","None of these"],
+    answer:0
+  },
+  { id:"q7", type:"mcq", points:1,
+    text:"________ is the father of taxonomy and he created the Binomial nomenclature:",
+    options:["Carl Linnaeus","Golgi","Watson","Crick"],
+    answer:0
+  },
+  { id:"q8", type:"mcq", points:1,
+    text:"________ is a specific sequence of nucleotides on the DNA molecule:",
+    options:["Protein","Amino acid","Gene","None of these"],
+    answer:2
+  },
+  { id:"q9", type:"mcq", points:1,
+    text:"An extra small ring of DNA found in bacteria is called:",
+    options:["Capsid","Plasmid","Episome","None of these"],
+    answer:1
+  },
+  { id:"q10", type:"mcq", points:1,
+    text:"In larger organisms, organ consists of collection of:",
+    options:["Organelles","Tissues","Organisms","None of these"],
+    answer:1
+  },
+  { id:"q11", type:"mcq", points:1,
+    text:"________ are symbiotic bacteria that can fix atmospheric N₂ in root nodules in legumes:",
+    options:["Escherichia coli","Rhizobium","Tobacco mosaic virus","None of these"],
+    answer:1
+  },
+  { id:"q12", type:"mcq", points:1,
+    text:"________ phase is where DNA replication happens:",
+    options:["Anaphase","Metaphase","Interphase","Telophase"],
+    answer:2
+  },
+  { id:"q13", type:"mcq", points:1,
+    text:"Only one of the following originates from the germ layer (Ectoderm):",
+    options:["Red blood cells","Liver cells","Cardiac muscles","Neurons"],
+    answer:3
+  },
+  { id:"q14", type:"mcq", points:1,
+    text:"The type of muscle that is striated with voluntary movement and attached to bones is called:",
+    options:["Skeletal muscles","Smooth muscles","Cardiac muscles","All of these"],
+    answer:0
+  },
+  { id:"q15", type:"mcq", points:1,
+    text:"Animals that consume animals as well as plants are called:",
+    options:["Herbivores","Carnivores","Omnivores","Insectivores"],
+    answer:2
+  },
+  { id:"q16", type:"mcq", points:1,
+    text:"________ is responsible for water transport in plant:",
+    options:["Phloem","Xylem","a,b","None of these"],
+    answer:1
+  },
+  { id:"q17", type:"mcq", points:1,
+    text:"________ is considered a supportive connective tissue:",
+    options:["Blood","Bones","Cartilages","b, c"],
+    answer:3
+  },
+  { id:"q18", type:"mcq", points:1,
+    text:"________ is the union of gametes (sperm and egg):",
+    options:["Pollination","Fertilization","Gastrulation","None of these"],
+    answer:1
+  },
+  { id:"q19", type:"mcq", points:1,
+    text:"________ belongs to the Macronutrients in plant:",
+    options:["Carbon","Hydrogen","Oxygen","All of these"],
+    answer:3
+  },
+  { id:"q20", type:"mcq", points:1,
+    text:"________ are chemical signal that control plant growth, development and response:",
+    options:["Plant hormones","Transpiration","Phloem sap","None of these"],
+    answer:0
+  },
+  { id:"q21", type:"mcq", points:1,
+    text:"________ has a cell wall and fixed shape:",
+    options:["Animal cell","Plant cell","a,b","None of these"],
+    answer:1
+  },
+  { id:"q22", type:"mcq", points:1,
+    text:"The blood vessels that carry blood to the heart are called:",
+    options:["Arteries","Veins","Capillaries","None of these"],
+    answer:1
+  },
+
+  // True/False section
+  { id:"t1", type:"tf", points:1,
+    text:"Plasma membrane is made of double layer of phospholipid and proteins.",
+    options:["True","False"],
+    answer:0
+  },
+  { id:"t2", type:"tf", points:1,
+    text:"Fungi, most of bacteria and algae are autotrophs organisms.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t3", type:"tf", points:1,
+    text:"There are three types of RNA in the cell (mRNA, rRNA, tRNA).",
+    options:["True","False"],
+    answer:0
+  },
+  { id:"t4", type:"tf", points:1,
+    text:"Each nucleotide in DNA consists of nitrogenous base and phosphate group only.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t5", type:"tf", points:1,
+    text:"Ribosomes are particles contain two subunits made of DNA and protein.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t6", type:"tf", points:1,
+    text:"Endospores in bacteria are very sensitive to high temperature and harsh conditions.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t7", type:"tf", points:1,
+    text:"Cristae in mitochondria present a large surface area for enzymes that synthesize ATP.",
+    options:["True","False"],
+    answer:0
+  },
+  { id:"t8", type:"tf", points:1,
+    text:"Meiosis takes place in cells of sex organs and reduces the number of chromosomes sets.",
+    options:["True","False"],
+    answer:0
+  },
+  { id:"t9", type:"tf", points:1,
+    text:"Photosynthesis that occurs in the chloroplast in plant is a catabolic pathway.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t10", type:"tf", points:1,
+    text:"Viruses are obligate parasites that can be cultivated on synthetic media.",
+    options:["True","False"],
+    answer:1
+  },
+  { id:"t11", type:"tf", points:1,
+    text:"According to cell theory all cells come from preexisting cells via cellular division.",
+    options:["True","False"],
+    answer:0
+  },
+  { id:"t12", type:"tf", points:1,
+    text:"A fruit in plants develops from the ovary in the flower.",
+    options:["True","False"],
+    answer:0
+  },
+
+  // Matching (as a special question)
+  { id:"m1", type:"match", points:5,
+    text:"Match Column A with Column B:",
+    choices:[
+      { left:"1) The reproductive shoot of angiosperm plants", answer:"Flower" },
+      { left:"2) Gaseous hormone produced by plant and stimulate fruit ripening", answer:"Ethylene" },
+      { left:"3) Rearrangement of embryonic cells into three germ layers", answer:"Gastrulation" },
+      { left:"4) Belong to the adaptive immunity system", answer:"T & B Cells" },
+      { left:"5) A protective protein shell encloses the viral genome", answer:"Capsid" },
+    ],
+    options:["Gastrulation","Flower","Capsid","Ethylene","T & B Cells"]
+  }
+];
+
+const state = {
+  // stores user answers by question id
+  answers: {},        // for mcq/tf: number index ; for match: array of selected strings
+  correctness: {},    // boolean or null (unanswered)
+};
+
+const quizEl = document.getElementById("quiz");
+const scoreText = document.getElementById("scoreText");
+const percentText = document.getElementById("percentText");
+const answeredText = document.getElementById("answeredText");
+const progressFill = document.getElementById("progressFill");
+const resetBtn = document.getElementById("resetBtn");
+const checkAllBtn = document.getElementById("checkAllBtn");
+
+function totalPoints(){
+  return quizData.reduce((s,q)=>s+q.points,0);
+}
+
+function computeScore(){
+  let earned = 0;
+  let answeredCount = 0;
+
+  for (const q of quizData){
+    const c = state.correctness[q.id];
+    if (c === true){
+      earned += q.points;
+      answeredCount++;
+    } else if (c === false){
+      answeredCount++;
+    } else {
+      // null/undefined = unanswered
+    }
+  }
+
+  const total = totalPoints();
+  const percent = total ? Math.round((earned/total)*100) : 0;
+
+  scoreText.textContent = `${earned} / ${total}`;
+  percentText.textContent = `${percent}%`;
+  answeredText.textContent = answeredCount.toString();
+  progressFill.style.width = `${percent}%`;
+}
+
+function setFeedback(card, isCorrect, correctText){
+  const fb = card.querySelector(".feedback");
+  if (!fb) return;
+
+  fb.classList.remove("right","wrong");
+  if (isCorrect === null){
+    fb.innerHTML = `<span class="muted">Choose an answer…</span><span class="status"></span>`;
+    return;
+  }
+
+  if (isCorrect){
+    fb.classList.add("right");
+    fb.innerHTML = `<span><strong>Correct</strong> ✅</span><span class="status">Right</span>`;
+  } else {
+    fb.classList.add("wrong");
+    fb.innerHTML = `<span><strong>Wrong</strong> ❌ <span class="small muted">Correct: ${escapeHtml(correctText)}</span></span><span class="status">Wrong</span>`;
+  }
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function render(){
+  quizEl.innerHTML = "";
+
+  quizData.forEach((q, idx) => {
+    const card = document.createElement("section");
+    card.className = "card";
+    const num = idx + 1;
+
+    // Header
+    const head = document.createElement("div");
+    head.className = "qhead";
+    head.innerHTML = `
+      <div>
+        <p class="qtitle">Q${num}. ${escapeHtml(q.text)}</p>
+      </div>
+      <div class="tag">${q.type.toUpperCase()} • ${q.points} pt${q.points>1?"s":""}</div>
+    `;
+    card.appendChild(head);
+
+    // Body
+    if (q.type === "mcq" || q.type === "tf"){
+      const answers = document.createElement("div");
+      answers.className = "answers";
+
+      q.options.forEach((opt, optIndex) => {
+        const id = `${q.id}_${optIndex}`;
+        const lab = document.createElement("label");
+        lab.className = "opt";
+        lab.setAttribute("for", id);
+
+        const checked = state.answers[q.id] === optIndex;
+
+        lab.innerHTML = `
+          <input type="radio" name="${q.id}" id="${id}" ${checked ? "checked":""}/>
+          <div>${escapeHtml(opt)}</div>
+        `;
+
+        lab.querySelector("input").addEventListener("change", () => {
+          state.answers[q.id] = optIndex;
+
+          const isCorrect = (optIndex === q.answer);
+          state.correctness[q.id] = trueOrFalse(isCorrect);
+
+          setFeedback(card, state.correctness[q.id], q.options[q.answer]);
+          computeScore();
+        });
+
+        answers.appendChild(lab);
+      });
+
+      card.appendChild(answers);
+
+      const fb = document.createElement("div");
+      fb.className = "feedback";
+      fb.innerHTML = `<span class="muted">Choose an answer…</span><span class="status"></span>`;
+      card.appendChild(fb);
+
+      // If already answered, show feedback on render
+      const chosen = state.answers[q.id];
+      if (typeof chosen === "number"){
+        const isCorrect = chosen === q.answer;
+        state.correctness[q.id] = trueOrFalse(isCorrect);
+        setFeedback(card, state.correctness[q.id], q.options[q.answer]);
+      } else {
+        state.correctness[q.id] = null;
+      }
+    }
+
+    if (q.type === "match"){
+      const box = document.createElement("div");
+      box.className = "answers";
+
+      // init if needed
+      if (!Array.isArray(state.answers[q.id])) state.answers[q.id] = Array(q.choices.length).fill("");
+
+      q.choices.forEach((row, rIdx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "match-row";
+
+        const left = document.createElement("div");
+        left.innerHTML = `<div>${escapeHtml(row.left)}</div>`;
+
+        const sel = document.createElement("select");
+        sel.innerHTML = `
+          <option value="">-- choose --</option>
+          ${q.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("")}
+        `;
+        sel.value = state.answers[q.id][rIdx] || "";
+
+        sel.addEventListener("change", () => {
+          state.answers[q.id][rIdx] = sel.value;
+
+          // compute correctness for matching: must match all rows
+          const allChosen = state.answers[q.id].every(v => v && v.length);
+          let correctRows = 0;
+          q.choices.forEach((c, i) => {
+            if ((state.answers[q.id][i] || "") === c.answer) correctRows++;
+          });
+
+          // scoring rule: full points only if all correct (you can change to partial if you want)
+          const isCorrectAll = allChosen && (correctRows === q.choices.length);
+          state.correctness[q.id] = allChosen ? isCorrectAll : null;
+
+          const correctText = q.choices.map((c,i)=> `${i+1}→${c.answer}`).join(", ");
+          setFeedback(card, state.correctness[q.id], correctText);
+
+          computeScore();
+        });
+
+        wrap.appendChild(left);
+        wrap.appendChild(sel);
+        box.appendChild(wrap);
+      });
+
+      card.appendChild(box);
+
+      const fb = document.createElement("div");
+      fb.className = "feedback";
+      fb.innerHTML = `<span class="muted">Choose an option for each row…</span><span class="status"></span>`;
+      card.appendChild(fb);
+
+      // show feedback if already answered
+      const allChosen = state.answers[q.id].every(v => v && v.length);
+      if (allChosen){
+        const correctRows = q.choices.filter((c,i)=> state.answers[q.id][i] === c.answer).length;
+        const isCorrectAll = (correctRows === q.choices.length);
+        state.correctness[q.id] = isCorrectAll;
+        const correctText = q.choices.map((c,i)=> `${i+1}→${c.answer}`).join(", ");
+        setFeedback(card, state.correctness[q.id], correctText);
+      } else {
+        state.correctness[q.id] = null;
+      }
+
+      // NOTE: matching currently gives full 5 pts only if all correct.
+      // If you want partial points, tell me and I’ll change it.
+    }
+
+    quizEl.appendChild(card);
+  });
+
+  computeScore();
+}
+
+function trueOrFalse(x){ return x ? true : false; }
+
+function revealAll(){
+  // mark each question with its correct answer
+  for (const q of quizData){
+    if (q.type === "mcq" || q.type === "tf"){
+      state.answers[q.id] = q.answer;
+      state.correctness[q.id] = true;
+    } else if (q.type === "match"){
+      state.answers[q.id] = q.choices.map(c => c.answer);
+      state.correctness[q.id] = true;
+    }
+  }
+  render();
+}
+
+function resetAll(){
+  state.answers = {};
+  state.correctness = {};
+  render();
+}
+
+checkAllBtn.addEventListener("click", revealAll);
+resetBtn.addEventListener("click", resetAll);
+
+render();
+</script>
+
+<!--
+How to use:
+1) Save this file as: quiz.html
+2) Open it in any browser (Chrome/Edge/Firefox).
+-->
+</body>
+</html>
